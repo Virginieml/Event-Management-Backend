@@ -87,6 +87,7 @@ exports.loginUser = async (req, res) => {
        // 4. Send the token to the user
        res.status(200).json({
            message: "Login successful",
+           id: userDoc.id,
            token: token,
            role: userData.role,
            fullName: userData.fullName
