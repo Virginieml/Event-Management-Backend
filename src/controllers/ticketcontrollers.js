@@ -68,27 +68,27 @@ exports.getAllTickets = async (req, res) => {
 };
 
 
-exports.getTicketsByUserId = async (req, res) => {
- try {
-   const userId = req.params.userId;
-   const ticketsSnapshot = await db.collection('tickets').where('userId', '==', userId).get();
+// exports.getTicketsByUserId = async (req, res) => {
+//  try {
+//    const userId = req.params.userId;
+//    const ticketsSnapshot = await db.collection('tickets').where('userId', '==', userId).get();
   
-   if (ticketsSnapshot.empty) {
-     return res.status(404).json({ message: "No tickets found for this user" });
-   }
+//    if (ticketsSnapshot.empty) {
+//      return res.status(404).json({ message: "No tickets found for this user" });
+//    }
 
 
-   const ticketsList = [];
-   ticketsSnapshot.forEach((doc) => {
-     ticketsList.push({ id: doc.id, ...doc.data() });
-   });
+//    const ticketsList = [];
+//    ticketsSnapshot.forEach((doc) => {
+//      ticketsList.push({ id: doc.id, ...doc.data() });
+//    });
 
 
-   res.status(200).json(ticketsList);
- } catch (error) {
-   res.status(500).json({ error: error.message });
- }
-};
+//    res.status(200).json(ticketsList);
+//  } catch (error) {
+//    res.status(500).json({ error: error.message });
+//  }
+// };
 
 
 exports.updateTicket = async (req, res) => {
@@ -115,4 +115,34 @@ exports.deleteTicket = async (req, res) => {
  } catch (error) {
    res.status(500).json({ error: error.message });
  }
+};
+
+
+export.getTicketsByUserId = async (req, res) => {
+  try { 
+    const userId = req.params.uderId;
+    const ticketsSnapshot = await db.collection('tickets').where('userId', '==', userId).get();
+
+    if (ticketsSnapshot.empty) {
+      return res.status(404).json({message: "No tickets found for this user"});
+    }
+    const ticketsList = await Promise.all(
+      ticketsSnapshot.docs.map(async (doc) {
+      const ticketData = doc.data();
+      const eventDoc = await db.collection('events').doc(ticketData.eventId).get();
+      const eventData = eventDoc.exists ? eventDoc.data() : null;
+
+      return {
+        id: doc.id,
+        ...ticketData,
+        eventName: eventData ? eventData.title : "Unknown Events",
+        eventData: eventData ? eventData.date : null,
+        eventVenue: eventData ? eventData.venue : null
+      };
+      })
+    );
+    res.status(200).json(ticketsList);
+  } catch (error) {
+    res.status(500).json({error: error.message }); 
+  }
 };
