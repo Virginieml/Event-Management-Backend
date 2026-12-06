@@ -24,7 +24,7 @@ const app = express();
 
 
 // Teach the server how to read JSON data
-app.use(cors({origin: 'http://localhost:5173'}));
+app.use(cors());
 app.use(express.json());
 app.get("/", (req, res) => {
    res.send("Hello from the server")
